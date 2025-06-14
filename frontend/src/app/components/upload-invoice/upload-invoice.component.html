@@ -1,0 +1,33 @@
+<div class="upload-container">
+  <h2>Upload Invoice</h2>
+
+  <!-- Drag & Drop Zone -->
+  <div class="dropzone"
+       (dragover)="onDragOver($event)"
+       (dragleave)="onDragLeave($event)"
+       (drop)="onDrop($event)"
+       [class.dragover]="isDragOver">
+    <p *ngIf="!isDragOver">
+      Drag and drop invoices here, or click to select files
+    </p>
+    <p *ngIf="isDragOver">
+      Drop your invoices here...
+    </p>
+  </div>
+
+  <!-- Fallback File Input -->
+  <div class="file-input">
+    <label for="fileInput">Or choose file manually:</label>
+    <input type="file" id="fileInput" multiple (change)="onFileChange($event)" />
+  </div>
+
+  <button (click)="uploadFiles()">Upload</button>
+
+  <!-- List Selected Files -->
+  <div class="selected-files" *ngIf="files.length > 0">
+    <h3>Selected File{{ files.length > 1 ? 's' : '' }}:</h3>
+    <ul>
+      <li *ngFor="let file of files">{{ file.name }}</li>
+    </ul>
+  </div>
+</div>

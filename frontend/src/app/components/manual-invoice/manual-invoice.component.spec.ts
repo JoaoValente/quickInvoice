@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NavigationComponent } from './navigation.component';
+import { ManualInvoiceComponent } from './manual-invoice.component';
 
-describe('NavigationComponent', () => {
-  let component: NavigationComponent;
-  let fixture: ComponentFixture<NavigationComponent>;
+describe('ManualInvoiceComponent', () => {
+  let component: ManualInvoiceComponent;
+  let fixture: ComponentFixture<ManualInvoiceComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NavigationComponent]
+      imports: [ManualInvoiceComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(NavigationComponent);
+    fixture = TestBed.createComponent(ManualInvoiceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
