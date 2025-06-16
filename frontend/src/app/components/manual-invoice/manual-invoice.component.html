@@ -41,7 +41,7 @@
           </tr>
         </thead>
         <tbody formArrayName="products">
-          <ng-container *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
+          <ng-container *ngFor="let product of products.controls; let i = index">
             <tr class="hover:bg-gray-100 transition">
               <td>
                 <input type="text" class="form-control" formControlName="name" placeholder="Product name" />

@@ -1,11 +1,11 @@
 .form-label {
-  @apply block mb-1;
+  @apply block mb-2 ml-2;
 }
 .form-control {
-  @apply w-full px-3 py-2 border border-gray-300 rounded;
+  @apply w-full px-4 py-3 border border-gray-300 rounded mb-2 ml-2;
 }
 .btn {
-  @apply px-4 py-2 rounded font-semibold;
+  @apply px-6 py-3 rounded font-semibold ml-2;
 }
 .btn-primary {
   @apply bg-blue-600 text-white hover:bg-blue-700;
@@ -17,8 +17,8 @@
   @apply bg-green-600 text-white hover:bg-green-700;
 }
 .table {
-  @apply w-full border-collapse;
+  @apply w-full border-collapse ml-2;
 }
 .table-bordered th, .table-bordered td {
-  @apply border border-gray-300 px-2 py-1;
+  @apply border border-gray-300 px-4 py-3;
 }

@@ -1,3 +1,11 @@
+:host {
+  display: block;
+  margin-left: 2rem; /* or use padding-left if you prefer */
+  margin-right: 2rem;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;/* You can add global styles to this file, and also import other style files */
