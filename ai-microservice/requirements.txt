@@ -1,0 +1,7 @@
+Flask
+pillow
+pyheif
+pytesseract
+opencv-python
+numpy
+pyzbar

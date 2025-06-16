@@ -1,32 +1,40 @@
 version: '3.8'
 
 services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+  backend:
+    build: ./backend
     ports:
       - "8080:8080"
     depends_on:
       - mongo
       - rabbitmq
+      - ai-microservice
     environment:
       - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
-    env_file:
-      - .env
+      - AI_MICROSERVICE_URL=http://ai-microservice:5000/ocr
+
+  ai-microservice:
+    build: ./ai-microservice
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
 
   mongo:
     image: mongo:latest
     ports:
       - "27017:27017"
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
+    - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
+    - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
     volumes:
       - mongo_data:/data/db
-    env_file:
-      - .env
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -34,8 +42,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      - RABBITMQ_DEFAULT_USER=guest
-      - RABBITMQ_DEFAULT_PASS=guest
+    - RABBITMQ_DEFAULT_USER=guest
+    - RABBITMQ_DEFAULT_PASS=guest
 
 volumes:
   mongo_data:
