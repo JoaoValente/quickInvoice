@@ -9,16 +9,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type Controller struct {
-	service services.Service
+type InvoiceController struct {
+	service services.InvoiceService
 }
 
-func NewController(service services.Service) *Controller {
-	return &Controller{service: service}
+func NewController(service services.InvoiceService) *InvoiceController {
+	return &InvoiceController{service: service}
 }
 
-func (c *Controller) GetItems(ctx *gin.Context) {
-	items, err := c.service.FetchItems()
+func (c *InvoiceController) GetAllInvoices(ctx *gin.Context) {
+	items, err := c.service.GetAllInvoices()
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -28,12 +28,12 @@ func (c *Controller) GetItems(ctx *gin.Context) {
 
 }
 
-func (c *Controller) CreateItem(ctx *gin.Context) {
-	var item models.Item
+func (c *InvoiceController) AddInvoice(ctx *gin.Context) {
+	var item models.Invoice
 	if err := ctx.ShouldBindJSON(&item); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	c.service.AddItem(item)
+	c.service.AddInvoice(item)
 	ctx.JSON(http.StatusCreated, item)
 }
