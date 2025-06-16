@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"your-module-name/controllers"
+	"backend/controllers"
 
 	"github.com/gin-gonic/gin"
 )

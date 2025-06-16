@@ -1,6 +1,6 @@
 package services
 
-import "go-project-boilerplate/models"
+import "backend/models"
 
 type Service struct {
 	// Add any dependencies needed for the service here

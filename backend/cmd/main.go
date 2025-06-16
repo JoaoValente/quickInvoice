@@ -4,13 +4,13 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/gorilla/mux"
-	"your-module-name/controllers"
-	"your-module-name/routes"
+	"backend/routes"
+
+	"github.com/gin-gonic/gin"
 )
 
 func main() {
-	r := mux.NewRouter()
+	r := gin.Default()
 
 	// Setup routes
 	routes.SetupRoutes(r)
@@ -20,3 +20,4 @@ func main() {
 	if err := http.ListenAndServe(":8080", r); err != nil {
 		log.Fatalf("Could not start server: %s\n", err)
 	}
+}

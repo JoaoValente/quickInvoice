@@ -3,8 +3,8 @@ package controllers
 import (
 	"net/http"
 
-	"models"
-	"services"
+	"backend/models"
+	"backend/services"
 
 	"github.com/gin-gonic/gin"
 )
@@ -18,8 +18,14 @@ func NewController(service services.Service) *Controller {
 }
 
 func (c *Controller) GetItems(ctx *gin.Context) {
-	items := c.service.FetchItems()
+	items, err := c.service.FetchItems()
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
 	ctx.JSON(http.StatusOK, items)
+
 }
 
 func (c *Controller) CreateItem(ctx *gin.Context) {
