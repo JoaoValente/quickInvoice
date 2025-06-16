@@ -1,0 +1,24 @@
+.form-label {
+  @apply block mb-1;
+}
+.form-control {
+  @apply w-full px-3 py-2 border border-gray-300 rounded;
+}
+.btn {
+  @apply px-4 py-2 rounded font-semibold;
+}
+.btn-primary {
+  @apply bg-blue-600 text-white hover:bg-blue-700;
+}
+.btn-danger {
+  @apply bg-red-600 text-white hover:bg-red-700;
+}
+.btn-success {
+  @apply bg-green-600 text-white hover:bg-green-700;
+}
+.table {
+  @apply w-full border-collapse;
+}
+.table-bordered th, .table-bordered td {
+  @apply border border-gray-300 px-2 py-1;
+}

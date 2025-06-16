@@ -1,54 +1,79 @@
-import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { InvoiceService } from '../../services/invoice.service';
-import { Invoice } from '../../models/invoice.model';
+import { Component } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-manual-invoice',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
-  templateUrl: './manual-invoice.component.html'
+  imports: [CommonModule],
+  templateUrl: './manual-invoice.component.html',
+  styleUrls: ['./manual-invoice.component.css']
 })
 export class ManualInvoiceComponent {
   invoiceForm: FormGroup;
-  editingInvoice: Invoice | null = null;
 
-  constructor(
-    private fb: FormBuilder,
-    private invoiceService: InvoiceService
-  ) {
+  constructor(private fb: FormBuilder) {
     this.invoiceForm = this.fb.group({
-      id: [''],
-      clientName: ['', Validators.required],
-      amount: ['', Validators.required],
+      creditorName: ['', Validators.required],
+      creditorNIF: ['', Validators.required],
+      debtorName: ['', Validators.required],
+      debtorNIF: ['', Validators.required],
+      category: ['', Validators.required],
       date: ['', Validators.required],
-      description: ['']
+      products: this.fb.array([this.createProduct()]),
+      total: [{ value: '', disabled: true }],
+      totalWithTaxes: [{ value: '', disabled: true }]
+    });
+
+    this.invoiceForm.get('products')?.valueChanges.subscribe(() => {
+      this.updateTotals();
     });
   }
 
+  get products() {
+    return this.invoiceForm.get('products') as FormArray;
+  }
+
+  createProduct(): FormGroup {
+    return this.fb.group({
+      name: ['', Validators.required],
+      quantity: [1, [Validators.required, Validators.min(1)]],
+      price: [0, [Validators.required, Validators.min(0)]],
+      vat: [0, [Validators.required, Validators.min(0)]],
+      vatValue: [{ value: 0, disabled: true }]
+    });
+  }
+
+  addProduct() {
+    this.products.push(this.createProduct());
+  }
+
+  removeLastProduct() {
+  if (this.products.length > 1) {
+    this.products.removeAt(this.products.length - 1);
+    this.updateTotals();
+  }
+}
+
+  updateTotals() {
+    let total = 0;
+    let totalWithTaxes = 0;
+    this.products.controls.forEach((product: any) => {
+      const price = product.get('price').value || 0;
+      const quantity = product.get('quantity').value || 0;
+      const vat = product.get('vat').value || 0;
+      const vatValue = (price * quantity * vat) / 100;
+      product.get('vatValue').setValue(vatValue, { emitEvent: false });
+      total += price * quantity;
+      totalWithTaxes += price * quantity + vatValue;
+    });
+    this.invoiceForm.get('total')?.setValue(total, { emitEvent: false });
+    this.invoiceForm.get('totalWithTaxes')?.setValue(totalWithTaxes, { emitEvent: false });
+  }
+
   onSubmit() {
-    if (this.invoiceForm.invalid) {
-      return;
+    if (this.invoiceForm.valid) {
+      alert(JSON.stringify(this.invoiceForm.getRawValue(), null, 2));
     }
-    let invoice: Invoice = this.invoiceForm.value;
-    if (this.editingInvoice) {
-      this.invoiceService.updateInvoice(invoice);
-      this.editingInvoice = null;
-    } else {
-      invoice.id = new Date().getTime().toString();
-      this.invoiceService.addInvoice(invoice);
-    }
-    this.invoiceForm.reset();
-  }
-
-  onEdit(invoice: Invoice) {
-    this.editingInvoice = invoice;
-    this.invoiceForm.patchValue(invoice);
-  }
-
-  onCancelEdit() {
-    this.editingInvoice = null;
-    this.invoiceForm.reset();
   }
 }
