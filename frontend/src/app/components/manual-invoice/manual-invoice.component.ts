@@ -1,18 +1,22 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { InvoiceService } from '../../services/invoice.service';
+import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-manual-invoice',
   standalone: true,
-  imports: [CommonModule],
   templateUrl: './manual-invoice.component.html',
-  styleUrls: ['./manual-invoice.component.css']
+  styleUrls: ['./manual-invoice.component.css'],
+  imports: [CommonModule, RouterModule]
+  
 })
 export class ManualInvoiceComponent {
   invoiceForm: FormGroup;
+  submitting = false;
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private invoiceService: InvoiceService) {
     this.invoiceForm = this.fb.group({
       creditorName: ['', Validators.required],
       creditorNIF: ['', Validators.required],
@@ -20,60 +24,53 @@ export class ManualInvoiceComponent {
       debtorNIF: ['', Validators.required],
       category: ['', Validators.required],
       date: ['', Validators.required],
-      products: this.fb.array([this.createProduct()]),
-      total: [{ value: '', disabled: true }],
-      totalWithTaxes: [{ value: '', disabled: true }]
-    });
-
-    this.invoiceForm.get('products')?.valueChanges.subscribe(() => {
-      this.updateTotals();
+      products: this.fb.array([
+        this.fb.group({
+          name: ['', Validators.required],
+          quantity: [1, [Validators.required, Validators.min(1)]],
+          price: [0, [Validators.required, Validators.min(0)]],
+          vat: [0, [Validators.required, Validators.min(0)]],
+          vatValue: [{ value: 0, disabled: true }]
+        })
+      ]),
+      total: [{ value: 0, disabled: true }],
+      totalWithTaxes: [{ value: 0, disabled: true }]
     });
   }
 
-  get products() {
+  get products(): FormArray {
     return this.invoiceForm.get('products') as FormArray;
   }
 
-  createProduct(): FormGroup {
-    return this.fb.group({
+  addProduct(): void {
+    this.products.push(this.fb.group({
       name: ['', Validators.required],
       quantity: [1, [Validators.required, Validators.min(1)]],
       price: [0, [Validators.required, Validators.min(0)]],
       vat: [0, [Validators.required, Validators.min(0)]],
       vatValue: [{ value: 0, disabled: true }]
-    });
+    }));
   }
 
-  addProduct() {
-    this.products.push(this.createProduct());
-  }
-
-  removeLastProduct() {
-  if (this.products.length > 1) {
-    this.products.removeAt(this.products.length - 1);
-    this.updateTotals();
-  }
-}
-
-  updateTotals() {
-    let total = 0;
-    let totalWithTaxes = 0;
-    this.products.controls.forEach((product: any) => {
-      const price = product.get('price').value || 0;
-      const quantity = product.get('quantity').value || 0;
-      const vat = product.get('vat').value || 0;
-      const vatValue = (price * quantity * vat) / 100;
-      product.get('vatValue').setValue(vatValue, { emitEvent: false });
-      total += price * quantity;
-      totalWithTaxes += price * quantity + vatValue;
-    });
-    this.invoiceForm.get('total')?.setValue(total, { emitEvent: false });
-    this.invoiceForm.get('totalWithTaxes')?.setValue(totalWithTaxes, { emitEvent: false });
-  }
-
-  onSubmit() {
-    if (this.invoiceForm.valid) {
-      alert(JSON.stringify(this.invoiceForm.getRawValue(), null, 2));
+  removeLastProduct(): void {
+    if (this.products.length > 1) {
+      this.products.removeAt(this.products.length - 1);
     }
+  }
+
+  onSubmit(): void {
+    if (this.invoiceForm.invalid) return;
+    this.submitting = true;
+    this.invoiceService.add(this.invoiceForm.getRawValue()).subscribe({
+      next: () => {
+        alert('Invoice submitted!');
+        this.invoiceForm.reset();
+        this.submitting = false;
+      },
+      error: () => {
+        alert('Failed to submit invoice.');
+        this.submitting = false;
+      }
+    });
   }
 }

@@ -4,7 +4,6 @@ import pytesseract
 import cv2
 import numpy as np
 from pyzbar.pyzbar import decode
-import io
 
 class OCRService:
     def process_heic(self, file_bytes):

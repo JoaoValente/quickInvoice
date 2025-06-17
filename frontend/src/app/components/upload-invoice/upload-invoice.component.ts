@@ -1,9 +1,13 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-upload-invoice',
+  standalone: true,
   templateUrl: './upload-invoice.component.html',
-  styleUrls: ['./upload-invoice.component.css']
+  styleUrls: ['./upload-invoice.component.css'],
+  imports: [CommonModule, RouterModule ]
 })
 export class UploadInvoiceComponent {
   files: File[] = [];

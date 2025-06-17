@@ -1,39 +1,37 @@
-import { Injectable, EventEmitter } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Invoice } from '../models/invoice.model';
+import { environment } from '../../environment';
+import { Observable } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class InvoiceService {
-  private invoices_service_url = process.env['INVOICES_SERVICE_URL'];
+  private baseUrl = environment.invoicesUrl;
 
   constructor(private http: HttpClient) {}
 
-  getInvoices(): Invoice[] {
-    return this.http.get(this.invoices_service_url);
+  getAll(): Observable<any> {
+    return this.http.get(this.baseUrl);
   }
 
-  addInvoice(invoice: Invoice) {
-    this.invoices.push(invoice);
-    this.onInvoicesChanged.emit(this.invoices);
+  getById(id: string): Observable<any> {
+    return this.http.get(`${this.baseUrl}/${id}`);
   }
 
-  updateInvoice(updatedInvoice: Invoice) {
-    const index = this.invoices.findIndex(inv => inv.id === updatedInvoice.id);
-    if (index !== -1) {
-      this.invoices[index] = updatedInvoice;
-      this.onInvoicesChanged.emit(this.invoices);
-    }
+  add(invoice: any): Observable<any> {
+    return this.http.post(this.baseUrl, invoice);
   }
 
-  deleteInvoice(id: string) {
-    this.invoices = this.invoices.filter(inv => inv.id !== id);
-    this.onInvoicesChanged.emit(this.invoices);
+  update(id: string, invoice: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}/${id}`, invoice);
   }
 
-  editInvoice(invoice: Invoice) {
-    // Placeholder for additional edit handling.
-    console.log("Editing invoice:", invoice);
+  delete(id: string): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/${id}`);
+  }
+
+  upload(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post(`${this.baseUrl}/upload`, formData);
   }
 }

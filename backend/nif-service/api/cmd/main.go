@@ -1,15 +1,33 @@
 package main
 
 import (
+	"log"
+	"os"
+
+	"nifservice/api/controllers"
+	"nifservice/api/db"
+	"nifservice/api/routes"
+	"nifservice/api/services"
+
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
+	client, ctx, cancel, err := db.ConnectMongo()
+	if err != nil {
+		log.Fatalf("MongoDB connection error: %v", err)
+	}
+	defer cancel()
+	defer client.Disconnect(ctx)
+
+	collection := client.Database("nifs").Collection("nifs")
+	service := services.NewNIFService(collection)
+	controller := controllers.NewNIFController(service)
+
 	r := gin.Default()
 	r.Use(cors.Default())
-	r.GET("/api/nif/validate", func(c *gin.Context) {
-		c.JSON(200, gin.H{"message": "NIF service running"})
-	})
-	r.Run(":8084")
+	routes.SetupRoutes(r, controller)
+	port := os.Getenv("PORT")
+	r.Run(":" + port)
 }

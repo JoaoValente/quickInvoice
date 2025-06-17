@@ -1,4 +1,4 @@
-// src/app/app.routes.ts
+
 import { Routes } from '@angular/router';
 import { ManualInvoiceComponent } from '../components/manual-invoice/manual-invoice.component';
 import { UploadInvoiceComponent } from '../components/upload-invoice/upload-invoice.component';

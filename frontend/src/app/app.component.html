@@ -1,35 +1,28 @@
 <div class="container mx-auto mt-4">
-  <ul class="nav nav-tabs">
-    <li class="nav-item">
-      <a
-        class="nav-link"
-        [routerLink]="['/manual-entry']"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }">
-        <i class="fas fa-pencil-alt"></i> Manual Entry
-      </a>
-    </li>
-    <li class="nav-item">
-      <a
-        class="nav-link"
-        [routerLink]="['/upload-invoice']"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }">
-        <i class="fas fa-file-upload"></i> Upload Invoice
-      </a>
-    </li>
-    <li class="nav-item">
-      <a
-        class="nav-link"
-        [routerLink]="['/invoice-gallery']"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }">
-        <i class="fas fa-th-large"></i> Invoice Gallery
-      </a>
-    </li>
-  </ul>
-
-  <div class="tab-content p-4 border border-t-0">
-    <router-outlet></router-outlet>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+  <div class="container">
+    <a class="navbar-brand font-bold" href="#">Invoice Management</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav mr-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/manual-entry" routerLinkActive="active">
+            <i class="fas fa-pencil-alt"></i> Manual Entry
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/upload-invoice" routerLinkActive="active">
+            <i class="fas fa-file-upload"></i> Upload Invoice
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/invoice-gallery" routerLinkActive="active">
+            <i class="fas fa-th-large"></i> Invoice Gallery
+          </a>
+        </li>
+      </ul>
+    </div>
   </div>
+</nav>
+
+  <router-outlet></router-outlet>
 </div>
