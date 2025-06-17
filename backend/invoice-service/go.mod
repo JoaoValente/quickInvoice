@@ -1,4 +1,4 @@
-module backend
+module invoice-service
 
 go 1.24.3
 

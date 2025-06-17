@@ -2,9 +2,9 @@
 
 A modern microservices-based application for managing invoices, featuring:
 
-- **Go Backend API** (manual entry, invoice management, RabbitMQ integration)
+- **Go Microservices** (Invoice, Product, User, NIF, RabbitMQ event handler)
 - **Flask AI Microservice** (HEIC image OCR & QR code extraction)
-- **Angular Frontend** (manual entry, upload, gallery)
+- **Angular Frontend**
 - **MongoDB** (data storage)
 - **RabbitMQ** (message queue for async/event-driven tasks)
 - **Docker Compose** (easy orchestration of all services)
@@ -16,28 +16,54 @@ A modern microservices-based application for managing invoices, featuring:
 ```
 invoices/
 │
-├── backend/             # Go API microservice
+├── docker-compose.yml
+│
+├── invoice-service/           # Go microservice for invoices
+│   ├── main.go
+│   ├── go.mod
+│   ├── Dockerfile
 │   ├── api/
 │   │   ├── controllers/
 │   │   ├── models/
 │   │   ├── routes/
 │   │   └── services/
+│   └── ...
+│
+├── product-service/           # Go microservice for products
+│   ├── main.go
 │   ├── go.mod
 │   ├── Dockerfile
 │   └── ...
 │
-├── ai-microservice/     # Flask microservice for OCR/QR
+├── user-service/              # Go microservice for users/auth
+│   ├── main.go
+│   ├── go.mod
+│   ├── Dockerfile
+│   └── ...
+│
+├── nif-service/               # Go microservice for NIF validation/lookup
+│   ├── main.go
+│   ├── go.mod
+│   ├── Dockerfile
+│   └── ...
+│
+├── rabbitmq-service/          # Go microservice for RabbitMQ event handling
+│   ├── main.go
+│   ├── go.mod
+│   ├── Dockerfile
+│   └── ...
+│
+├── ai-microservice/           # Flask microservice for OCR/QR
 │   ├── app.py
 │   ├── requirements.txt
 │   ├── Dockerfile
 │   └── ...
 │
-├── frontend/            # Angular frontend
+├── frontend/                  # Angular frontend
 │   ├── src/
 │   ├── Dockerfile
 │   └── ...
 │
-├── docker-compose.yml   # Orchestrates all services
 └── README.md
 ```
 
@@ -52,7 +78,7 @@ cd invoices
 ```
 
 ### 2. **Set up environment variables**
-Create a `.env` file in `backend/` with:
+Create a `.env` file in each Go microservice directory (e.g., `invoice-service/`, `product-service/`, etc.) as needed:
 ```
 MONGO_USER=your_mongo_user
 MONGO_PASS=your_mongo_pass
@@ -63,7 +89,10 @@ MONGO_PASS=your_mongo_pass
 docker compose up --build
 ```
 
-- Go backend: [http://localhost:8080](http://localhost:8080)
+- Invoice service: [http://localhost:8081](http://localhost:8081)
+- Product service: [http://localhost:8082](http://localhost:8082)
+- User service: [http://localhost:8083](http://localhost:8083)
+- NIF service: [http://localhost:8084](http://localhost:8084)
 - Angular frontend: [http://localhost:4200](http://localhost:4200)
 - Flask AI microservice: [http://localhost:5000](http://localhost:5000)
 - RabbitMQ Management: [http://localhost:15672](http://localhost:15672) (user: guest, pass: guest)
@@ -73,38 +102,32 @@ docker compose up --build
 
 ## 🧩 Microservices Overview
 
-### **Backend (Go)**
-- REST API for invoices and products
-- Manual entry, upload, fetch, update, delete invoices
-- Publishes/consumes events via RabbitMQ
-- Connects to MongoDB
-
-### **AI Microservice (Flask)**
-- Accepts `.HEIC` invoice images
-- Extracts text (OCR) and QR codes
-- Returns results as JSON
-
-### **Frontend (Angular)**
-- Manual invoice entry form
-- Invoice upload with drag & drop
-- Invoice gallery
+- **invoice-service:** CRUD for invoices, communicates with product, user, NIF, and AI microservices.
+- **product-service:** CRUD for products.
+- **user-service:** User management and authentication.
+- **nif-service:** NIF validation and lookup.
+- **rabbitmq-service:** Handles async events, can be a worker or event processor.
+- **ai-microservice:** OCR/QR extraction from images.
+- **frontend:** Angular UI for manual entry, upload, and gallery.
 
 ---
 
 ## 📝 Example API Endpoints
 
-- `POST /api/products` — Add a product
 - `POST /api/invoices/upload` — Upload an invoice (.HEIC)
 - `GET /api/invoices` — Fetch all invoices
 - `POST /api/invoices` — Add a new invoice (manual)
 - `GET /api/invoices/:id` — Fetch invoice by ID
 - `DELETE /api/invoices/:id` — Delete invoice by ID
+- `GET /api/products` — Fetch products
+- `GET /api/users` — Fetch users
+- `GET /api/nif/validate` — Validate NIF
 
 ---
 
 ## 🛠️ Development
 
-- **Backend:** Go 1.24+, Gin, MongoDB driver, RabbitMQ
+- **Backend:** Go 1.21+, Gin, MongoDB driver, RabbitMQ
 - **AI Microservice:** Python 3.11+, Flask, Pillow, pyheif, pytesseract, OpenCV, pyzbar
 - **Frontend:** Angular 17+, Bootstrap, TailwindCSS
 
@@ -112,7 +135,11 @@ docker compose up --build
 
 ## 🐳 Docker Compose Services
 
-- **backend**: Go API
+- **invoice-service**: Go API for invoices
+- **product-service**: Go API for products
+- **user-service**: Go API for users
+- **nif-service**: Go API for NIF validation
+- **rabbitmq-service**: Go RabbitMQ event handler
 - **ai-microservice**: Flask OCR/QR
 - **frontend**: Angular app
 - **mongo**: MongoDB database
