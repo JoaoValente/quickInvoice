@@ -7,8 +7,8 @@ import (
 )
 
 func SetupRoutes(r *gin.Engine) {
-	api := r.Group("/api/nif")
-	{}
+	api := r.Group("/api/nifs")
+	{
 
 		api.POST("/add-list", func(c *gin.Context) {
 			var nifs []struct {

@@ -9,13 +9,13 @@ import (
 func SetupRoutes(r *gin.Engine) {
 	invoiceController := controllers.InvoiceController{}
 
-	api := r.Group("/api")
+	api := r.Group("/api/invoices")
 	{
-		api.POST("/invoices/upload", invoiceController.UploadInvoice)    // Upload an invoice
-		api.GET("/invoices", invoiceController.GetAllInvoices)           // Fetch all invoices
-		api.POST("/invoices", invoiceController.AddInvoice)              // Add a new invoice (manual entry)
-		api.PUT("/invoices/:id", invoiceController.UpdateInvoiceByID)    // Delete an invoice by ID
-		api.DELETE("/invoices/:id", invoiceController.DeleteInvoiceByID) // Delete an invoice by ID
-		api.GET("/invoices/:id", invoiceController.GetInvoiceByID)       // Fetch a single invoice by ID
+		api.POST("/upload", invoiceController.UploadInvoice)    // Upload an invoice
+		api.PUT("/:id", invoiceController.UpdateInvoiceByID)    // Delete an invoice by ID
+		api.DELETE("/:id", invoiceController.DeleteInvoiceByID) // Delete an invoice by ID
+		api.GET("/:id", invoiceController.GetInvoiceByID)       // Fetch a single invoice by ID
+		api.GET("/", invoiceController.GetAllInvoices)          // Fetch all invoices
+		api.POST("/", invoiceController.AddInvoice)             // Add a new invoice (manual entry)
 	}
 }

@@ -1,15 +1,17 @@
 import { Injectable, EventEmitter } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Invoice } from '../models/invoice.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class InvoiceService {
-  private invoices: Invoice[] = [];
-  public onInvoicesChanged = new EventEmitter<Invoice[]>();
+  private invoices_service_url = process.env['INVOICES_SERVICE_URL'];
+
+  constructor(private http: HttpClient) {}
 
   getInvoices(): Invoice[] {
-    return this.invoices;
+    return this.http.get(this.invoices_service_url);
   }
 
   addInvoice(invoice: Invoice) {
