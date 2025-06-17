@@ -35,6 +35,8 @@ services:
     build: ./nif-service
     ports:
       - "8084:8084"
+    environment:
+    - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mmongo:27017/nifs
 
   rabbitmq-service:
     build: ./rabbitmq-service
