@@ -1,6 +1,6 @@
 <div class="card shadow-sm p-4 mb-4">
   <h2 class="mb-4 text-center">Manual Invoice Entry</h2>
-  <form (ngSubmit)="onSubmit()">
+  <form [formGroup]="invoiceForm" (ngSubmit)="onSubmit()">
     <div class="row mb-3">
       <div class="col-md-6 mb-3">
         <label class="form-label">Creditor Name</label>
@@ -42,10 +42,10 @@
           </tr>
         </thead>
         <tbody formArrayName="products">
-          <tr *ngFor="let product of products.controls; let i = index">
+          <tr *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
             <td><input class="form-control" formControlName="name" placeholder="Product name" /></td>
             <td><input class="form-control" type="number" formControlName="quantity" min="1" placeholder="Qty" /></td>
-            <td><input class="form-control" type="number" formControlName="price" min="0" placeholder="Price" /></td>
+            <td><input class="form-control" formControlName="price" placeholder="Price" /></td>
             <td><input class="form-control" type="number" formControlName="vat" min="0" placeholder="VAT" /></td>
             <td><input class="form-control" formControlName="vatValue" placeholder="VAT Value" /></td>
             <td class="d-flex flex-column align-items-center">
@@ -75,7 +75,7 @@
     </div>
 
     <div class="d-grid gap-2 mt-4">
-      <button class="btn btn-primary btn-lg" type="submit">
+      <button class="btn btn-primary btn-lg" type="submit" [disabled]="invoiceForm.invalid">
         Submit Invoice
       </button>
     </div>

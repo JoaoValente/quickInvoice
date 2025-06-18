@@ -1,17 +1,40 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 import { InvoiceService } from '../../services/invoice.service';
-import { FormBuilder, FormGroup, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
-function nineDigitNumberValidator(control: AbstractControl): ValidationErrors | null {
-  const value = control.value;
-  return /^\d{9}$/.test(value) ? null : { nineDigit: true };
+// Validator for exactly 9 digits
+export function nineDigitNumberValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+    return /^\d{9}$/.test(value) ? null : { nineDigit: true };
+  };
 }
 
-function lettersOnlyValidator(control: AbstractControl): ValidationErrors | null {
-  const value = control.value;
-  return /^[A-Za-z\s]+$/.test(value) ? null : { lettersOnly: true };
+// Validator for letters and spaces only
+export function lettersOnlyValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+    return /^[A-Za-z\s]+$/.test(value) ? null : { lettersOnly: true };
+  };
+}
+
+// Validator for float numbers
+export function floatValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+    return /^-?\d+(\.\d+)?$/.test(value) ? null : { float: true };
+  };
+}
+
+// Validator for integer numbers
+export function intValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+    return /^-?\d+$/.test(value) ? null : { int: true };
+  };
 }
 
 @Component({
@@ -19,7 +42,7 @@ function lettersOnlyValidator(control: AbstractControl): ValidationErrors | null
   standalone: true,
   templateUrl: './manual-invoice.component.html',
   styleUrls: ['./manual-invoice.component.css'],
-  imports: [CommonModule, RouterModule]
+  imports: [CommonModule, RouterModule, ReactiveFormsModule]
 })
 export class ManualInvoiceComponent {
   invoiceForm: FormGroup;
@@ -28,22 +51,22 @@ export class ManualInvoiceComponent {
   constructor(private fb: FormBuilder, private invoiceService: InvoiceService) {
     this.invoiceForm = this.fb.group({
       creditorName: ['', [Validators.required]],
-      creditorNIF: ['', [Validators.required, nineDigitNumberValidator]],
+      creditorNIF: ['', [Validators.required, nineDigitNumberValidator()]],
       debtorName: ['', [Validators.required]],
-      debtorNIF: ['', [Validators.required, nineDigitNumberValidator]],
-      category: ['', [Validators.required, lettersOnlyValidator]],
-      date: [new Date().toISOString().substring(0, 10), [Validators.required]],
+      debtorNIF: ['', [Validators.required, nineDigitNumberValidator()]],
+      category: ['', [Validators.required, lettersOnlyValidator()]],
+      date: ['', [Validators.required]],
       products: this.fb.array([
         this.fb.group({
           name: ['', [Validators.required]],
-          quantity: [1, [Validators.required, Validators.pattern(/^\d+$/), Validators.min(1)]],
-          price: [0.0, [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]],
-          vat: [0, [Validators.required, Validators.pattern(/^\d+$/)]],
-          vatValue: [0.0, [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]]
+          quantity: [null, [Validators.required, Validators.min(1), intValidator()]],
+          price: [null, [Validators.required, floatValidator()]],
+          vat: [null, [Validators.required, intValidator()]],
+          vatValue: [null, [Validators.required, floatValidator()]]
         })
       ]),
-      total: [0.0, [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]],
-      totalWithTaxes: [0.0, [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]]
+      total: [null, [Validators.required, floatValidator()]],
+      totalWithTaxes: [null, [Validators.required, floatValidator()]]
     });
   }
 
@@ -54,10 +77,10 @@ export class ManualInvoiceComponent {
   addProduct(): void {
     this.products.push(this.fb.group({
       name: ['', [Validators.required]],
-      quantity: [1, [Validators.required, Validators.pattern(/^\d+$/), Validators.min(1)]],
-      price: [0.0, [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]],
-      vat: [0, [Validators.required, Validators.pattern(/^\d+$/)]],
-      vatValue: [0.0, [Validators.required, Validators.pattern(/^\d+(\.\d+)?$/)]]
+      quantity: [null, [Validators.required, Validators.min(1), intValidator()]],
+      price: [null, [Validators.required, floatValidator()]],
+      vat: [null, [Validators.required, intValidator()]],
+      vatValue: [null, [Validators.required, floatValidator()]]
     }));
   }
 
