@@ -30,7 +30,7 @@ export class ManualInvoiceComponent {
           quantity: [1, [Validators.required, Validators.min(1)]],
           price: [0, [Validators.required, Validators.min(0)]],
           vat: [0, [Validators.required, Validators.min(0)]],
-          vatValue: [{ value: 0, disabled: true }]
+          vatValue: ['', Validators.required]
         })
       ]),
       total: [{ value: 0, disabled: true }],
