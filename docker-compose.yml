@@ -27,6 +27,7 @@ services:
       - "8082:8082"
     environment:
       - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mmongo:27017/products
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
 
   user-service:
     build: 
@@ -36,6 +37,7 @@ services:
       - "8083:8083"
     environment:
       - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mmongo:27017/users
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
 
   nif-service:
     build: 
@@ -45,6 +47,7 @@ services:
       - "8084:8084"
     environment:
     - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mmongo:27017/nifs
+    - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
 
   rabbitmq-service:
     build: 
