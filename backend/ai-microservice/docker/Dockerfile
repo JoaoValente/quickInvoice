@@ -4,7 +4,7 @@ WORKDIR /app
 
 # Install system dependencies for image processing
 RUN apt-get update && \
-    apt-get install -y libglib2.0-0 libsm6 libxrender1 libxext6 tesseract-ocr libtiff5 libopenjp2-7 && \
+    apt-get install -y libglib2.0-0 libsm6 libxrender1 libxext6 tesseract-ocr libopenjp2-7 libtiff-dev && \
     rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

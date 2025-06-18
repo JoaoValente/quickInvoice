@@ -3,8 +3,8 @@ package controllers
 import (
 	"net/http"
 
-	"backend/models"
-	"backend/services"
+	"invoice-service/api/models"
+	"invoice-service/api/services"
 
 	"github.com/gin-gonic/gin"
 )

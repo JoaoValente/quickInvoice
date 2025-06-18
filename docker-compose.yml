@@ -2,7 +2,9 @@ version: '3.8'
 
 services:
   invoice-service:
-    build: ./invoice-service
+    build: 
+      context: ./backend/invoice-service
+      dockerfile: docker/Dockerfile
     ports:
       - "8081:8081"
     depends_on:
@@ -18,40 +20,52 @@ services:
       - AI_MICROSERVICE_URL=http://ai-microservice:5000/ocr
 
   product-service:
-    build: ./product-service
+    build: 
+      context: ./backend/product-service
+      dockerfile: docker/Dockerfile
     ports:
       - "8082:8082"
     environment:
       - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mmongo:27017/products
 
   user-service:
-    build: ./user-service
+    build: 
+      context: ./backend/user-service
+      dockerfile: docker/Dockerfile
     ports:
       - "8083:8083"
     environment:
       - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mmongo:27017/users
 
   nif-service:
-    build: ./nif-service
+    build: 
+      context: ./backend/nif-service
+      dockerfile: docker/Dockerfile 
     ports:
       - "8084:8084"
     environment:
     - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mmongo:27017/nifs
 
   rabbitmq-service:
-    build: ./rabbitmq-service
+    build: 
+      context: ./backend/rabbitmq-service
+      dockerfile: docker/Dockerfile 
     depends_on:
       - rabbitmq
     environment:
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
 
   ai-microservice:
-    build: ./ai-microservice
+    build: 
+      context: ./backend/ai-microservice
+      dockerfile: docker/Dockerfile 
     ports:
-      - "5000:5000"
+      - "4998:4998"
 
   frontend:
-    build: ./frontend
+    build: 
+      context: ./frontend
+      dockerfile: docker/Dockerfile 
     ports:
       - "4200:80"
     depends_on:

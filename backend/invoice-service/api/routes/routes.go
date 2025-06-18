@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"backend/controllers"
+	"invoice-service/api/controllers"
 
 	"github.com/gin-gonic/gin"
 )
