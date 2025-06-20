@@ -1,26 +1,33 @@
+package services
+
 import (
-	"encoding/json"
-	"nif-service/api/rabbitmq"
+	"context"
+	"nifservice/api/models"
+	"time"
+
+	"go.mongodb.org/mongo-driver/mongo"
 	// ...other imports
 )
 
-func (s *NIFService) AddNIF(nif NIFEntry) error {
+type NIFService struct {
+	Collection *mongo.Collection
+}
+
+// Add this method
+func (s *NIFService) ValidateNIF(nif models.NIFEntry) bool {
+	// Implement your validation logic here
+	return len(nif.NIF) == 9 // Example: check if NIF has 9 digits
+}
+
+// Add this method
+func (s *NIFService) AddNIFList(nifs []models.NIFEntry) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	_, err := s.Collection.InsertOne(ctx, nif)
-	if err != nil {
-		return err
+	var docs []interface{}
+	for _, entry := range nifs {
+		docs = append(docs, entry)
 	}
-
-	// Publish event to RabbitMQ
-	conn, ch, err := rabbitmq.ConnectRabbitMQ()
-	if err == nil {
-		defer conn.Close()
-		defer ch.Close()
-		eventBody, _ := json.Marshal(nif)
-		_ = rabbitmq.PublishEvent(ch, "", "nif.added", eventBody)
-	}
-
-	return nil
+	_, err := s.Collection.InsertMany(ctx, docs)
+	return err
 }

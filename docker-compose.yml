@@ -4,7 +4,7 @@ services:
   invoice-service:
     build: 
       context: ./backend/invoice-service
-      dockerfile: docker/Dockerfile
+      dockerfile: api/docker/Dockerfile
     ports:
       - "8081:8081"
     depends_on:
@@ -22,7 +22,7 @@ services:
   product-service:
     build: 
       context: ./backend/product-service
-      dockerfile: docker/Dockerfile
+      dockerfile: api/docker/Dockerfile
     ports:
       - "8082:8082"
     environment:
@@ -32,7 +32,7 @@ services:
   user-service:
     build: 
       context: ./backend/user-service
-      dockerfile: docker/Dockerfile
+      dockerfile: api/docker/Dockerfile
     ports:
       - "8083:8083"
     environment:
@@ -42,7 +42,7 @@ services:
   nif-service:
     build: 
       context: ./backend/nif-service
-      dockerfile: docker/Dockerfile 
+      dockerfile: api/docker/Dockerfile 
     ports:
       - "8084:8084"
     environment:
@@ -52,7 +52,7 @@ services:
   rabbitmq-service:
     build: 
       context: ./backend/rabbitmq-service
-      dockerfile: docker/Dockerfile 
+      dockerfile: api/docker/Dockerfile 
     depends_on:
       - rabbitmq
     environment:
@@ -61,7 +61,7 @@ services:
   ai-microservice:
     build: 
       context: ./backend/ai-microservice
-      dockerfile: docker/Dockerfile 
+      dockerfile: api/docker/Dockerfile 
     ports:
       - "4998:4998"
 
