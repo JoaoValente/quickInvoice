@@ -21,9 +21,18 @@ type InvoiceService struct {
 	Collection *mongo.Collection
 }
 
+func NewInvoiceService(collection *mongo.Collection) *InvoiceService {
+	return &InvoiceService{Collection: collection}
+}
+
 func (s *InvoiceService) AddInvoice(item models.Invoice) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+
+	// Generate a unique ObjectID for the invoice if not already set
+	if item.ID.IsZero() {
+		item.ID = primitive.NewObjectID()
+	}
 
 	_, err := s.Collection.InsertOne(ctx, item)
 	if err != nil {

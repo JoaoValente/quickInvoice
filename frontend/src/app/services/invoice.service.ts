@@ -10,7 +10,7 @@ export class InvoiceService {
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<any> {
-    return this.http.get(this.baseUrl);
+    return this.http.get(this.baseUrl)
   }
 
   getById(id: string): Observable<any> {

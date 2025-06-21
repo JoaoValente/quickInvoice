@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InvoiceService } from '../../services/invoice.service';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+import { Invoice } from '../../models/invoice.model';
 
 @Component({
   selector: 'app-invoice-gallery',
@@ -11,10 +12,10 @@ import { RouterModule } from '@angular/router';
   imports: [CommonModule, RouterModule]
 })
 export class InvoiceGalleryComponent implements OnInit {
-  invoices: any[] = [];
+  invoices: Invoice[] = [];
   loading = true;
 
-  constructor(private invoiceService: InvoiceService) {}
+  constructor(private invoiceService: InvoiceService, private router: Router) {}
 
   ngOnInit(): void {
     this.invoiceService.getAll().subscribe({
@@ -28,17 +29,15 @@ export class InvoiceGalleryComponent implements OnInit {
     });
   }
 
-  // filepath: /Users/joaovalente/Desktop/PROJECTS/invoices/frontend/src/app/components/invoice-gallery/invoice-gallery.component.ts
-onEdit(invoice: any): void {
-  // Implement your edit logic here, e.g., navigate to an edit page or open a modal
-  alert(`Edit invoice: ${invoice.id || invoice._id}`);
+onEdit(id: string): void {
+  this.router.navigate(['edit-invoice', id]);
 }
 
 onDelete(invoice: any): void {
   if (confirm('Are you sure you want to delete this invoice?')) {
-    this.invoiceService.delete(invoice.id || invoice._id).subscribe({
+    this.invoiceService.delete(invoice.id).subscribe({
       next: () => {
-        this.invoices = this.invoices.filter(i => (i.id || i._id) !== (invoice.id || invoice._id));
+        this.invoices = this.invoices.filter(i => i.id !== invoice.id);
         alert('Invoice deleted.');
       },
       error: () => {

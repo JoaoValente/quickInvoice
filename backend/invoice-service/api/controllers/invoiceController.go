@@ -10,15 +10,15 @@ import (
 )
 
 type InvoiceController struct {
-	invoiceService services.InvoiceService
+	Service *services.InvoiceService
 }
 
-func NewController(is services.InvoiceService) *InvoiceController {
-	return &InvoiceController{invoiceService: is}
+func NewInvoiceController(service *services.InvoiceService) *InvoiceController {
+	return &InvoiceController{Service: service}
 }
 
 func (c *InvoiceController) GetAllInvoices(ctx *gin.Context) {
-	items, err := c.invoiceService.GetAllInvoices()
+	items, err := c.Service.GetAllInvoices()
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -34,14 +34,14 @@ func (c *InvoiceController) AddInvoice(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	c.invoiceService.AddInvoice(item)
+	c.Service.AddInvoice(item)
 	ctx.JSON(http.StatusCreated, item)
 }
 
 // Get invoice by ID
 func (ic *InvoiceController) GetInvoiceByID(c *gin.Context) {
 	id := c.Param("id")
-	invoice, err := ic.invoiceService.GetInvoiceByID(id)
+	invoice, err := ic.Service.GetInvoiceByID(id)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Invoice not found"})
 		return
@@ -52,7 +52,7 @@ func (ic *InvoiceController) GetInvoiceByID(c *gin.Context) {
 // Delete invoice by ID
 func (ic *InvoiceController) DeleteInvoiceByID(c *gin.Context) {
 	id := c.Param("id")
-	err := ic.invoiceService.DeleteInvoiceByID(id)
+	err := ic.Service.DeleteInvoiceByID(id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to delete invoice"})
 		return
@@ -68,7 +68,7 @@ func (ic *InvoiceController) UpdateInvoiceByID(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	err := ic.invoiceService.UpdateInvoiceByID(id, updatedInvoice)
+	err := ic.Service.UpdateInvoiceByID(id, updatedInvoice)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update invoice"})
 		return
@@ -89,7 +89,7 @@ func (ic *InvoiceController) UploadInvoice(c *gin.Context) {
 		return
 	}
 
-	respBody, status, err := ic.invoiceService.UploadInvoice(file, header.Filename)
+	respBody, status, err := ic.Service.UploadInvoice(file, header.Filename)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process invoice: " + err.Error()})
 		return

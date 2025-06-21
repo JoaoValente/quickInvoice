@@ -16,13 +16,13 @@
           No Image
         </div>
         <div class="card-body">
-          <h5 class="card-title">{{ invoice.creditorName }}</h5>
+          <h5 class="card-title">{{ invoice.creditor_name }}</h5>
           <p class="card-text">
-            Amount: {{ invoice.amount }}<br>
+            Amount: {{ invoice.total_with_taxes }}<br>
             Date: {{ invoice.date }}
           </p>
           <div class="d-flex justify-content-between">
-            <button class="btn btn-warning btn-sm" (click)="onEdit(invoice)">
+            <button class="btn btn-warning btn-sm" (click)="onEdit(invoice.id)">
               <i class="fas fa-edit"></i> Edit
             </button>
             <button class="btn btn-danger btn-sm" (click)="onDelete(invoice)">
