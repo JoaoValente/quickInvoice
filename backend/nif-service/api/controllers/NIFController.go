@@ -3,6 +3,7 @@ package controllers
 import (
 	"net/http"
 
+	"nifservice/api/models"
 	"nifservice/api/services"
 
 	"github.com/gin-gonic/gin"
@@ -17,21 +18,22 @@ func NewNIFController(service *services.NIFService) *NIFController {
 }
 
 func (ctrl *NIFController) ValidateNIF(c *gin.Context) {
-	nif := c.Query("nif")
-	if nif == "" {
+	nifStr := c.Query("nif")
+	if nifStr == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "NIF is required"})
 		return
 	}
+	nif := models.NIFEntry{NIF: nifStr}
 	valid, err := ctrl.Service.ValidateNIF(nif)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Database error"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"nif": nif, "valid": valid})
+	c.JSON(http.StatusOK, gin.H{"nif": nifStr, "valid": valid})
 }
 
 func (ctrl *NIFController) AddNIFList(c *gin.Context) {
-	var nifs []services.NIFEntry
+	var nifs []models.NIFEntry
 	if err := c.ShouldBindJSON(&nifs); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return

@@ -13,10 +13,17 @@ type NIFService struct {
 	Collection *mongo.Collection
 }
 
+func NewNIFService(collection *mongo.Collection) *NIFService {
+	return &NIFService{Collection: collection}
+}
+
 // Add this method
-func (s *NIFService) ValidateNIF(nif models.NIFEntry) bool {
-	// Implement your validation logic here
-	return len(nif.NIF) == 9 // Example: check if NIF has 9 digits
+func (s *NIFService) ValidateNIF(nif models.NIFEntry) (bool, error) {
+	// Example: check if NIF has 9 digits
+	if len(nif.NIF) == 9 {
+		return true, nil
+	}
+	return false, nil
 }
 
 // Add this method
