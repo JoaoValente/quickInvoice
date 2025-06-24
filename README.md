@@ -1,4 +1,4 @@
-# Invoices Microservices Project
+# QuickInvoice
 
 A modern microservices-based application for managing invoices, featuring:
 
