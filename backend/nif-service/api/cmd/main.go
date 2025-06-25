@@ -23,6 +23,8 @@ func main() {
 
 	collection := client.Database("nifs").Collection("nifs")
 	service := services.NewNIFService(collection)
+	service.ConsumeNIFList() // Start consuming NIF lists from RabbitMQ
+
 	controller := controllers.NewNIFController(service)
 
 	r := gin.Default()

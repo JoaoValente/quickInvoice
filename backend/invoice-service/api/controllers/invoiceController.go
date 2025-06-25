@@ -25,7 +25,6 @@ func (c *InvoiceController) GetAllInvoices(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, items)
-
 }
 
 func (c *InvoiceController) AddInvoice(ctx *gin.Context) {
@@ -68,6 +67,7 @@ func (ic *InvoiceController) UpdateInvoiceByID(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+
 	err := ic.Service.UpdateInvoiceByID(id, updatedInvoice)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update invoice"})
@@ -96,4 +96,32 @@ func (ic *InvoiceController) UploadInvoice(c *gin.Context) {
 	}
 
 	c.Data(status, "application/json", respBody)
+}
+
+// --- ADDED: Endpoints to publish NIF and Product lists ---
+
+func (ic *InvoiceController) PublishNIFList(c *gin.Context) {
+	var nifs []models.NIFEntry
+	if err := c.ShouldBindJSON(&nifs); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := ic.Service.PublishNIFList(nifs); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "NIF list published"})
+}
+
+func (ic *InvoiceController) PublishProductList(c *gin.Context) {
+	var products []models.Product
+	if err := c.ShouldBindJSON(&products); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := ic.Service.PublishProductList(products); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Product list published"})
 }

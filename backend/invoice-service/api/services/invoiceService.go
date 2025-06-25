@@ -14,7 +14,6 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
-	// ...other imports
 )
 
 type InvoiceService struct {
@@ -151,17 +150,32 @@ func (s *InvoiceService) UploadInvoice(file io.Reader, filename string) ([]byte,
 	return respBody, resp.StatusCode, nil
 }
 
-// func ConsumeEvents(ch *amqp.Channel, queue string, handler func([]byte)) error {
-//     msgs, err := ch.Consume(
-//         queue, "", true, false, false, false, nil,
-//     )
-//     if err != nil {
-//         return err
-//     }
-//     go func() {
-//         for d := range msgs {
-//             handler(d.Body)
-//         }
-//     }()
-//     return nil
-// }
+// --- ADDED: Publish NIF and Product lists to RabbitMQ ---
+
+func (s *InvoiceService) PublishNIFList(nifs []string) error {
+	conn, ch, err := rabbitmq.ConnectRabbitMQ()
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	defer ch.Close()
+	body, err := json.Marshal(nifs)
+	if err != nil {
+		return err
+	}
+	return rabbitmq.PublishEvent(ch, "", "nif.list", body)
+}
+
+func (s *InvoiceService) PublishProductList(products []models.Product) error {
+	conn, ch, err := rabbitmq.ConnectRabbitMQ()
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	defer ch.Close()
+	body, err := json.Marshal(products)
+	if err != nil {
+		return err
+	}
+	return rabbitmq.PublishEvent(ch, "", "product.list", body)
+}
