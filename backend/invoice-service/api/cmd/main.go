@@ -36,7 +36,7 @@ func main() {
 	defer cancel()
 	defer client.Disconnect(ctx)
 
-	collection := client.Database("nifs").Collection("nifs")
+	collection := client.Database("invoices").Collection("invoices")
 	service := services.NewInvoiceService(collection)
 	controller := controllers.NewInvoiceController(service)
 

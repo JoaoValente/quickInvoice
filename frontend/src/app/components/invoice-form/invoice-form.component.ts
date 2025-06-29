@@ -3,7 +3,7 @@ import { InvoiceService } from '../../services/invoice.service';
 import { FormBuilder, FormGroup, FormArray, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { Invoice } from '../../models/invoice.model';
 
 
@@ -68,7 +68,7 @@ export class InvoiceFormComponent implements OnInit, OnChanges{
   invoiceForm: FormGroup;
   submitting = false;
 
-  constructor(private fb: FormBuilder, private invoiceService: InvoiceService) {
+  constructor(private fb: FormBuilder, private invoiceService: InvoiceService, private router: Router) {
     this.invoiceForm = this.fb.group({
       creditorName: ['', [Validators.required]],
       creditorNIF: ['', [Validators.required, nineDigitNumberValidator()]],
@@ -183,12 +183,15 @@ onSubmit(): void {
 
   request$.subscribe({
     next: () => {
-      alert(this.invoice ? 'Invoice updated!' : 'Invoice submitted!');
+      alert(this.invoice ? 'Invoice updated!' : 'Invoice submitted successfully!');
       this.invoiceForm.reset();
       this.submitting = false;
+      // Navigate to gallery to see the new invoice
+      this.router.navigate(['/invoice-gallery']);
     },
-    error: () => {
-      alert('Failed to submit invoice.');
+    error: (error) => {
+      console.error('Submission error:', error);
+      alert('Failed to submit invoice. Please try again.');
       this.submitting = false;
     }
   });

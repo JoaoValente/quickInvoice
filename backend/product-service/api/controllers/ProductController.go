@@ -3,7 +3,7 @@ package controllers
 import (
 	"net/http"
 
-	"productservice/api/services"
+	"product-service/api/services"
 
 	"github.com/gin-gonic/gin"
 )

@@ -101,7 +101,7 @@ func (ic *InvoiceController) UploadInvoice(c *gin.Context) {
 // --- ADDED: Endpoints to publish NIF and Product lists ---
 
 func (ic *InvoiceController) PublishNIFList(c *gin.Context) {
-	var nifs []models.NIFEntry
+	var nifs []string
 	if err := c.ShouldBindJSON(&nifs); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

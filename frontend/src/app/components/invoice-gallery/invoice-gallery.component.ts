@@ -18,15 +18,26 @@ export class InvoiceGalleryComponent implements OnInit {
   constructor(private invoiceService: InvoiceService, private router: Router) {}
 
   ngOnInit(): void {
+    this.loadInvoices();
+  }
+
+  loadInvoices(): void {
+    this.loading = true;
     this.invoiceService.getAll().subscribe({
       next: (data: any[]) => {
         this.invoices = data;
         this.loading = false;
+        console.log('Loaded invoices:', data);
       },
-      error: () => {
+      error: (error) => {
+        console.error('Error loading invoices:', error);
         this.loading = false;
       }
     });
+  }
+
+  onRefresh(): void {
+    this.loadInvoices();
   }
 
 onEdit(id: string): void {

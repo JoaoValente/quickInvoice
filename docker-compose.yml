@@ -6,17 +6,16 @@ services:
     ports:
       - "8081:8081"
     depends_on:
-      - mongo
-      - rabbitmq
-      - product-service
-      - user-service
-      - nif-service
-      - ai-microservice
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
       - MONGO_INITDB_DATABASE=invoices
-      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017/invoices
+      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017/invoices?authSource=admin
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
       - AI_MICROSERVICE_URL=http://ai-microservice:5000/ocr
 
@@ -26,11 +25,17 @@ services:
       dockerfile: api/docker/Dockerfile
     ports:
       - "8082:8082"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
       - MONGO_INITDB_DATABASE=products
-      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017/products
+      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017/products?authSource=admin
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
 
   user-service:
@@ -39,11 +44,17 @@ services:
       dockerfile: api/docker/Dockerfile
     ports:
       - "8083:8083"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
       - MONGO_INITDB_DATABASE=users
-      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017/users
+      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017/users?authSource=admin
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
 
   nif-service:
@@ -52,19 +63,28 @@ services:
       dockerfile: api/docker/Dockerfile 
     ports:
       - "8084:8084"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
       - MONGO_INITDB_DATABASE=nifs
-      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017/nifs
+      - MONGO_URI=mongodb://${MONGO_USER}:${MONGO_PASS}@mongo:27017/nifs?authSource=admin
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - PORT=8084
 
   rabbitmq-service:
     build: 
       context: ./backend/rabbitmq-service
       dockerfile: api/docker/Dockerfile 
     depends_on:
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
 
@@ -73,7 +93,8 @@ services:
       context: ./backend/ai-microservice
       dockerfile: api/docker/Dockerfile 
     ports:
-      - "4998:4998"
+      - "4998:5000"
+    restart: unless-stopped
 
   frontend:
     build:
@@ -86,20 +107,39 @@ services:
       - product-service
       - user-service
       - nif-service
+    restart: unless-stopped
 
   mongo:
     image: mongo:latest
+    restart: unless-stopped
     ports:
       - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASS}
+      - MONGO_INITDB_DATABASE=invoices
     volumes:
       - mongo_data:/data/db
       - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
 
   rabbitmq:
     image: rabbitmq:3-management
+    restart: unless-stopped
     ports:
       - "5672:5672"
       - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
 volumes:
   mongo_data:
